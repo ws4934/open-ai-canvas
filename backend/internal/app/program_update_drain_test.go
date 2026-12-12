@@ -277,8 +277,8 @@ func TestProgramUpdateDrainFencesNewUpstreamEntryPoints(t *testing.T) {
 			_, err := s.submitDramaTask("user", CreateTaskRequest{}, nil)
 			return err
 		}},
-		{"drama render", func() error {
-			_, _, err := s.createDramaRenderTask(nil, renderProject{}, nil)
+		{"timeline render", func() error {
+			_, err := s.CreateTimelineRenderTask("user", TimelineRenderCreateRequest{})
 			return err
 		}},
 	}
@@ -316,6 +316,38 @@ func TestProgramUpdateDrainWaitsForApprovalFollowUp(t *testing.T) {
 	}
 }
 
+func TestProgramUpdateDrainDefersDatabaseBackup(t *testing.T) {
+	s, db, admin := newDatabaseBackupTestService(t)
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}); err != nil {
+		t.Fatal(err)
+	}
+	initializeBackupTestKey(t, s, admin)
+	ctx := context.Background()
+	job, err := s.StartDatabaseBackup(ctx, admin)
+	if err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DrainForProgramUpdate(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if _, err := s.StartDatabaseBackup(ctx, admin); authStatus(err) != 503 {
+		t.Fatalf("manual backup was not fenced: %v", err)
+	}
+	if err := s.runDatabaseBackupTick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if saved, err := s.repo.DatabaseBackup(job.ID); err != nil || saved.Status != "queued" {
+		t.Fatalf("backup was not deferred: %+v, %v", saved, err)
+	}
+	s.ResumeAfterProgramUpdate()
+	if err := s.runDatabaseBackupTick(ctx); err != nil {
+		t.Fatal(err)
+	}
+	if saved, err := s.repo.DatabaseBackup(job.ID); err != nil || saved.Status != "succeeded" {
+		t.Fatalf("backup did not resume: %+v, %v", saved, err)
+	}
+}
+
 func TestDramaUpdateDrainPreservesQueuedWork(t *testing.T) {
 	for _, race := range []bool{false, true} {
 		name := "already fenced"
@@ -340,6 +372,17 @@ func TestDramaUpdateDrainPreservesQueuedWork(t *testing.T) {
 			s.ResumeAfterProgramUpdate()
 			s.dramaTaskHook = fake.submit
 			runDramaTicks(t, s, project, 24)
+			summary, err := s.DramaSummary("usr-drama", project)
+			if err != nil || len(summary.Episodes) != 2 || fake.byKind["video"] != 4 {
+				t.Fatalf("queued work did not reach local editing: %v, %v", fake.byKind, err)
+			}
+			for _, episode := range summary.Episodes {
+				if episode.Stage != model.DramaEpisodeRender {
+					t.Fatalf("episode not ready for local export: %s", episode.Stage)
+				}
+				saveTestDramaFinal(t, s, fake, project, episode)
+			}
+			runDramaTicks(t, s, project, 1)
 			production, err := s.repo.DramaProduction(project)
 			if err != nil || production.Status != model.DramaStatusCompleted {
 				t.Fatalf("queued work did not resume: %#v, %v", production, err)

@@ -25,10 +25,14 @@ func frontend(version string) fstest.MapFS {
 	}
 }
 
+func renderTestIndex(c *gin.Context, body []byte) []byte {
+	return []byte(string(body) + c.Request.URL.Path)
+}
+
 func routerFor(t *testing.T, directory, version string, now time.Time) *gin.Engine {
 	t.Helper()
 	fallback := func(c *gin.Context) { c.JSON(http.StatusTeapot, gin.H{"path": c.Request.URL.Path}) }
-	handler, err := newHandler(frontend(version), directory, version, fallback, now)
+	handler, err := newHandler(frontend(version), directory, version, fallback, renderTestIndex, now)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -52,11 +56,14 @@ func TestSPARoutesAndAPIProtection(t *testing.T) {
 	router := routerFor(t, t.TempDir(), "A", time.Now())
 	for _, route := range []string{"/", "/index.html", "/canvas", "/canvas/", "/canvas/project-1", "/assets", "/assets/", "/welcome", "/welcome/", "/inspirations", "/inspirations/", "/admin/settings/system-update", "/share/canvas/token"} {
 		response := get(router, "GET", route, nil)
-		if response.Code != 200 || !strings.Contains(response.Body.String(), "<!doctype html>A") {
+		if response.Code != 200 || response.Body.String() != "<!doctype html>A"+route {
 			t.Errorf("%s: %d %s", route, response.Code, response.Body.String())
 		}
 		if response.Header().Get("Cache-Control") != "no-cache, must-revalidate" {
 			t.Errorf("%s: unexpected cache header", route)
+		}
+		if response.Header().Get("ETag") != "" {
+			t.Errorf("%s: dynamic site metadata must not reuse the build ETag", route)
 		}
 	}
 	for _, route := range []string{"/api", "/api/missing", "/api/channel-id/chat/completions", "/api/tasks/unknown", "/oauth/linuxdo/unknown"} {
@@ -114,11 +121,11 @@ func TestOldAssetsSurviveUpgradeAndRollback(t *testing.T) {
 	if response := get(router, "GET", "/assets/app-B.js", nil); response.Code != 200 || response.Body.String() != "version=B" {
 		t.Fatal("previous version asset lost")
 	}
-	if response := get(router, "GET", "/", nil); response.Body.String() != "<!doctype html>C" {
+	if response := get(router, "GET", "/", nil); response.Body.String() != "<!doctype html>C/" {
 		t.Fatal("stale entry served")
 	}
 	router = routerFor(t, directory, "B", time.Now())
-	if response := get(router, "GET", "/", nil); response.Body.String() != "<!doctype html>B" {
+	if response := get(router, "GET", "/", nil); response.Body.String() != "<!doctype html>B/" {
 		t.Fatal("rollback entry not selected")
 	}
 	if response := get(router, "GET", "/assets/app-C.js", nil); response.Code != 200 {
@@ -136,11 +143,11 @@ func TestOldAssetsSurviveUpgradeAndRollback(t *testing.T) {
 func TestFrontendPublicationRejectsIncompleteBuild(t *testing.T) {
 	files := frontend("A")
 	delete(files, "index.html")
-	if _, err := newHandler(files, t.TempDir(), "A", nil, time.Now()); err == nil {
+	if _, err := newHandler(files, t.TempDir(), "A", nil, renderTestIndex, time.Now()); err == nil {
 		t.Fatal("missing entry accepted")
 	}
 	files = frontend("A")
-	if _, err := newHandler(files, t.TempDir(), "../escape", nil, time.Now()); err == nil {
+	if _, err := newHandler(files, t.TempDir(), "../escape", nil, renderTestIndex, time.Now()); err == nil {
 		t.Fatal("invalid cache identity accepted")
 	}
 }
@@ -149,7 +156,7 @@ func TestPublicFrontendDoesNotRejectUnauthorizedOrigin(t *testing.T) {
 	directory := t.TempDir()
 	handler, err := newHandler(frontend("A"), directory, "A", func(c *gin.Context) {
 		c.AbortWithStatus(http.StatusForbidden)
-	}, time.Now())
+	}, renderTestIndex, time.Now())
 	if err != nil {
 		t.Fatal(err)
 	}

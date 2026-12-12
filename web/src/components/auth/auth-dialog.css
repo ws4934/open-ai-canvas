@@ -74,13 +74,6 @@
     flex: 0 0 auto;
 }
 
-.auth-dialog-brand-mark {
-    display: block;
-    background: currentColor;
-    mask: url(/logo.svg) center / contain no-repeat;
-    -webkit-mask: url(/logo.svg) center / contain no-repeat;
-}
-
 .auth-dialog-stage-copy {
     display: flex;
     flex-direction: column;

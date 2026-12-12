@@ -133,6 +133,15 @@ export const frFR: Messages = {
         },
     },
     auth: {
+        phone: {
+            bind: "Associer un numéro",
+            change: "Changer de numéro",
+            unbound: "Aucun numéro associé",
+            saved: "Numéro vérifié et enregistré",
+            failed: "Impossible d’enregistrer le numéro",
+            cancel: "Annuler",
+            setPasswordFirst: "Confirmez votre identité avec votre moyen de connexion initial, puis définissez un mot de passe ci-dessus.",
+        },
         wechat: {
             completeTitle: "Terminer l’inscription WeChat",
             newAccount: "Terminez l’inscription. Si vous avez déjà un compte, connectez-vous puis associez WeChat dans les paramètres du compte.",
@@ -152,7 +161,7 @@ export const frFR: Messages = {
             loginTitle: "Bienvenue sur {{brand}}",
             registerTitle: "Créer votre compte {{brand}}",
             recoveryTitle: "Réinitialiser le mot de passe",
-            recoveryDescription: "Vérifiez l'e-mail du compte, puis définissez un nouveau mot de passe.",
+            recoveryDescription: "Vérifiez vos coordonnées associées, puis définissez un nouveau mot de passe.",
             dialogLabel: "Connexion ou inscription",
             tagline: "Le studio de création vidéo et de mini-séries propulsé par l'IA",
             features: {
@@ -191,6 +200,9 @@ export const frFR: Messages = {
             newAccount: "Ce compte n'existe pas encore. Confirmez le mot de passe pour le créer et vous connecter.",
             changeAccount: "Changer de compte",
             createAndLogin: "Créer le compte et se connecter",
+            registrationSessionPending: "Votre compte a été créé. Nous rétablissons votre session. Si vous ne pouvez pas continuer, réessayez ou connectez-vous avec ce compte.",
+            retrySession: "Rétablir la connexion",
+            sessionUnavailable: "Impossible de confirmer une session active. Réessayez ou reconnectez-vous.",
             agreeForSignup: "Les nouveaux comptes acceptent",
             emailRequired: "Veuillez saisir un e-mail",
             emailRequiredPlaceholder: "E-mail (obligatoire), pour la connexion et la récupération du mot de passe",
@@ -328,6 +340,7 @@ export const frFR: Messages = {
             not_found: "L'élément demandé n'existe pas ou a été supprimé",
             rate_limited: "Trop de requêtes. Réessayez plus tard.",
             quota_exceeded: "Vous avez dépassé votre quota disponible",
+            agent_history_capacity_exceeded: "L’historique de l’agent est plein. Demandez à un administrateur d’augmenter son quota ou d’effacer votre historique.",
             storage_capacity_exceeded: "Stockage insuffisant. Libérez de l'espace ou achetez du stockage, puis réessayez.",
             storage_read_only: "Le stockage du compte est dépassé : lecture, suppression ou achat de stockage uniquement.",
             unavailable: "Le service est temporairement indisponible. Réessayez plus tard.",

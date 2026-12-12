@@ -13,7 +13,7 @@ ARG ALPINE_MIRROR
 ENV GOPROXY=$GOPROXY
 
 RUN if [ -n "$ALPINE_MIRROR" ]; then sed -i "s#https://dl-cdn.alpinelinux.org#${ALPINE_MIRROR}#g" /etc/apk/repositories; fi \
-    && apk add --no-cache build-base git libstdc++ \
+    && apk add --no-cache build-base git libstdc++ postgresql17-client \
     && go install github.com/air-verse/air@v1.63.0
 
 COPY --from=agent-runtime-deps /usr/local/bin/node /usr/local/bin/node

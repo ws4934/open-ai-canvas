@@ -9,6 +9,21 @@ description: GitHub Actions 发布完整程序，网页检查 Release、替换�
 
 前端、Agent 代码与锁定依赖、完整官方插件都在同一个 Go 程序中。外部 Nginx/Caddy 只反代应用端口，不参与更新。
 
+## 从 v1.6.8.37 升级到 v1.6.8.38
+
+1. 完成或取消正在执行和待审批的 Agent 运行。新工具合同 v14 不能续跑旧合同 v12 的活动运行。
+2. 暂停写入，同步备份数据库与后端数据目录，包括资源、`.settings-key`、插件登记表和插件包。若有旧团队数据，先处理未完成的素材发布、未对账订单与不完整引用，并确保旧媒体和 `resources/` 在同一支持硬链接的卷上。
+3. 通过网页更新。应用启动时将 Schema 105 迁移到 126，扩展账本从 4 升至 5。旧程序拒绝连接迁移后的数据库；需要恢复旧版时，使用同一时间点的数据库与文件备份。
+
+网页更新包含内嵌灵感图库，但不改变镜像中的系统工具。要用 PostgreSQL 定时备份或[独立更新图库](/docs/overview/inspiration-content)，还需更新基础镜像。在部署目录将 `.env` 中的 `CANVAS_IMAGE_TAG` 改为 `1.6.8.38`，若明确设置了 `CANVAS_IMAGE`，同时改为 `ghcr.io/ws4934/open-ai-canvas:1.6.8.38`。确认无活动任务后执行：
+
+```bash
+docker compose -f docker-compose.deploy.yml pull backend
+docker compose -f docker-compose.deploy.yml up -d --no-deps backend
+```
+
+重建容器会保留持久化程序，不能替代网页更新。定时备份默认关闭，启用前请下载恢复密钥并单独保管。
+
 ## 从旧 fork 重装
 
 v1.6.8.32 从 `8de0a239` 重整上游基线，后续版本继续合并上游，仅保留织影品牌和部署更新链路。旧 fork 的数据库迁移 78/79 与上游冲突，不提供账本转换；这些部署应使用[覆盖安装](/docs/overview/docker)创建全新数据库、资源目录和配置，再初始化管理员，不能用普通网页更新直接跨到本基线。

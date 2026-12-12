@@ -133,6 +133,15 @@ export const koKR: Messages = {
         },
     },
     auth: {
+        phone: {
+            bind: "휴대폰 번호 연결",
+            change: "휴대폰 번호 변경",
+            unbound: "연결된 번호 없음",
+            saved: "번호를 인증하고 저장했습니다",
+            failed: "번호를 저장할 수 없습니다",
+            cancel: "취소",
+            setPasswordFirst: "기존 로그인 방식으로 본인 인증을 한 뒤 위에서 비밀번호를 설정하세요.",
+        },
         wechat: {
             completeTitle: "WeChat 가입 완료",
             newAccount: "가입을 완료해 주세요. 기존 계정이 있다면 로그인 후 계정 설정에서 WeChat을 연결하세요.",
@@ -152,7 +161,7 @@ export const koKR: Messages = {
             loginTitle: "{{brand}}에 오신 것을 환영합니다",
             registerTitle: "{{brand}} 계정 만들기",
             recoveryTitle: "비밀번호 재설정",
-            recoveryDescription: "계정 이메일을 인증한 뒤 새 비밀번호를 설정하세요.",
+            recoveryDescription: "등록된 연락처를 인증한 뒤 새 비밀번호를 설정하세요.",
             dialogLabel: "로그인 또는 회원가입",
             tagline: "AI 기반 영상·숏드라마 제작 플랫폼",
             features: {
@@ -191,6 +200,9 @@ export const koKR: Messages = {
             newAccount: "아직 가입되지 않은 계정입니다. 비밀번호를 확인하면 계정을 만들고 로그인합니다.",
             changeAccount: "계정 변경",
             createAndLogin: "계정 만들고 로그인",
+            registrationSessionPending: "계정이 생성되었습니다. 로그인 상태를 복구하고 있습니다. 계속할 수 없으면 다시 시도하거나 이 계정으로 로그인하세요.",
+            retrySession: "로그인 복구 재시도",
+            sessionUnavailable: "유효한 로그인 상태를 확인하지 못했습니다. 다시 시도하거나 다시 로그인하세요.",
             agreeForSignup: "신규 가입 시 다음에 동의합니다",
             emailRequired: "이메일을 입력하세요",
             emailRequiredPlaceholder: "이메일(필수), 로그인 및 비밀번호 찾기에 사용",
@@ -328,6 +340,7 @@ export const koKR: Messages = {
             not_found: "요청한 내용이 없거나 삭제되었습니다",
             rate_limited: "요청이 너무 많습니다. 잠시 후 다시 시도하세요.",
             quota_exceeded: "사용 가능한 한도를 초과했습니다",
+            agent_history_capacity_exceeded: "에이전트 기록 용량이 부족합니다. 관리자에게 기록 용량 한도를 높이거나 기록을 삭제해 달라고 요청하세요.",
             storage_capacity_exceeded: "계정 저장 공간이 부족합니다. 소재를 정리하거나 용량을 늘린 뒤 다시 시도하세요.",
             storage_read_only: "계정 저장 공간이 초과되었습니다. 읽기, 삭제, 용량 구매만 가능합니다.",
             unavailable: "서비스를 일시적으로 사용할 수 없습니다. 잠시 후 다시 시도하세요.",

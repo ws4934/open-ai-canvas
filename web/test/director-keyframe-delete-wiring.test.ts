@@ -51,7 +51,7 @@ describe("workbench 接入时间轴关键帧删除", () => {
 });
 
 describe("workbench 快捷键接线", () => {
-    const effect = slice(workbench, "// 预演台是全屏浮层，快捷键挂在 window", "/** 对象 transform 编辑的唯一入口");
+    const effect = slice(workbench, "// 世界引擎是全屏浮层，快捷键挂在 window", "/** 对象 transform 编辑的唯一入口");
 
     test("监听挂在 window keydown，并随 open 装卸", () => {
         expect(effect).toContain("if (!open) return;");
@@ -165,7 +165,8 @@ describe("三类轨道都有删除入口，概览轨保持只读", () => {
         expect(cameraCut).toContain("<TrackKeys duration={duration} keys={cameraKeys} />");
         expect(cameraCut).not.toContain("onDeleteKey");
 
-        const cameraRow = slice(sequencer, "{camera ? <SequencerRow label={camera.name}", "</SequencerRow> : null}");
+        const cameraRow = slice(sequencer, "label={camera.name}", "</SequencerRow>");
+        expect(cameraRow).toContain("keys={cameraKeys}");
         expect(cameraRow).toContain("onDeleteKey={deleteTrackKey}");
     });
 
@@ -179,13 +180,15 @@ describe("三类轨道都有删除入口，概览轨保持只读", () => {
     });
 
     test("折叠状态下的对象汇总轨也可删除，否则收起后就删不掉", () => {
-        const summaryRow = slice(sequencer, "<SequencerRow label={object.name} icon={isExpanded", "</SequencerRow>");
+        const summaryRow = slice(sequencer, "label={object.name}", "</SequencerRow>");
+        expect(summaryRow).toContain("icon={isExpanded");
         expect(summaryRow).toContain("keys={[...transformKeys, ...boneTrackKeys]}");
         expect(summaryRow).toContain("onDeleteKey={deleteTrackKey}");
     });
 
     test("展开后的 Transform 子轨与骨骼子轨都可删除", () => {
-        const transformRow = slice(sequencer, 'label="Transform" icon="◇"', "</SequencerRow>");
+        const transformRow = slice(sequencer, 'label="Transform"', "</SequencerRow>");
+        expect(transformRow).toContain('icon="◇"');
         expect(transformRow).toContain("onDeleteKey={deleteTrackKey}");
         const boneRow = slice(sequencer, "label={previsBoneLabel(track.bone)}", "</SequencerRow>");
         expect(boneRow).toContain("onDeleteKey={deleteTrackKey}");
@@ -207,7 +210,7 @@ describe("三类轨道都有删除入口，概览轨保持只读", () => {
 
     test("切换摄影机或外部删帧后清除陈旧选择，顶部控件不能误改不可见轨道", () => {
         expect(sequencer).toContain("previsKeyframeTargetExists(selectedKey.target, camera, objects)");
-        expect(sequencer).toContain("setSelectedKey((current) => current?.target && !previsKeyframeTargetExists(current.target, camera, objects) ? null : current);");
+        expect(sequencer).toMatch(/setSelectedKey\(\(current\) => \(?current\?\.target && !previsKeyframeTargetExists\(current\.target, camera, objects\) \? null : current\)?\);/);
         expect(sequencer).toContain("camera?.id === target.cameraId && camera.keyframes.some");
         expect(sequencer).toContain("object.boneTracks?.some");
     });

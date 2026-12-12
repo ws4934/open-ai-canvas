@@ -132,6 +132,18 @@ describe("Zhiying built-in brand", () => {
         }
     });
 
+    test("the configured favicon replaces the static icon without keeping its file type or size", () => {
+        const window = new Window({ url: "https://studio.example/" });
+        window.document.head.innerHTML = '<link rel="icon" href="/logo-zhiying.png" type="image/png" sizes="512x512" />';
+        const appearance = normalizePublicAppearance({ brandName: "本地工作室", logoConfigured: true, logoUrl: "/custom-logo.svg" });
+        applyAppearanceMetadata(appearance, window.document as unknown as Document);
+        const icon = window.document.querySelector('link[rel="icon"]');
+        expect(icon?.getAttribute("href")).toBe("/custom-logo.svg");
+        expect(icon?.hasAttribute("type")).toBe(false);
+        expect(icon?.hasAttribute("sizes")).toBe(false);
+        window.close();
+    });
+
     test("appearance previews never recolor or replace custom uploads", async () => {
         const html = await renderLogo(<LogoThemePreview label="custom" icon={null} src="blob:custom-logo" dark={false} frameEnabled />);
         expect(html).toContain('src="blob:custom-logo"');

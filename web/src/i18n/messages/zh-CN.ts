@@ -134,6 +134,15 @@ export const zhCN = {
         },
     },
     auth: {
+        phone: {
+            bind: "绑定手机号",
+            change: "更换手机号",
+            unbound: "手机号尚未绑定",
+            saved: "手机号已验证并保存",
+            failed: "保存手机号失败",
+            cancel: "取消",
+            setPasswordFirst: "请先使用原登录方式重新验证身份，在上方设置密码后即可绑定手机。",
+        },
         wechat: {
             completeTitle: "完成微信注册",
             newAccount: "首次使用微信登录，请完成本站注册。已有账号请先登录，再在个人设置中绑定微信。",
@@ -153,7 +162,7 @@ export const zhCN = {
             loginTitle: "欢迎来到{{brand}}",
             registerTitle: "注册{{brand}}账号",
             recoveryTitle: "找回密码",
-            recoveryDescription: "验证账号邮箱后，设置一个新的登录密码。",
+            recoveryDescription: "验证已绑定的联系方式后，设置新的登录密码。",
             dialogLabel: "登录或注册",
             tagline: "AI 驱动的影视与短剧创作平台",
             features: {
@@ -192,6 +201,9 @@ export const zhCN = {
             newAccount: "该账号尚未注册，确认密码后即可创建并登录。",
             changeAccount: "修改账号",
             createAndLogin: "创建账号并登录",
+            registrationSessionPending: "账号已创建，正在恢复登录状态。若未能进入，可重试或使用该账号重新登录。",
+            retrySession: "重试恢复登录",
+            sessionUnavailable: "未能确认有效的登录状态，请重试或重新登录。",
             agreeForSignup: "新账号注册即表示同意",
             emailRequired: "请填写邮箱",
             emailRequiredPlaceholder: "邮箱（必填），用于登录与找回密码",
@@ -328,6 +340,7 @@ export const zhCN = {
             not_found: "请求的内容不存在或已被删除",
             rate_limited: "操作过于频繁，请稍后再试",
             quota_exceeded: "已超出可用额度",
+            agent_history_capacity_exceeded: "Agent 历史容量不足，请联系管理员调高 Agent 历史额度或清理历史。",
             storage_capacity_exceeded: "账号文件容量不足，请清理素材或扩容后重试",
             storage_read_only: "账号文件容量已超出，当前只能读取、删除或购买扩容",
             unavailable: "服务暂时不可用，请稍后重试",

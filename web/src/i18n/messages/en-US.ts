@@ -132,6 +132,15 @@ export const enUS: Messages = {
         },
     },
     auth: {
+        phone: {
+            bind: "Link phone number",
+            change: "Change phone number",
+            unbound: "No phone number linked",
+            saved: "Phone number verified and saved",
+            failed: "Could not save phone number",
+            cancel: "Cancel",
+            setPasswordFirst: "Verify your identity with your original sign-in method and set a password above before linking a phone.",
+        },
         wechat: {
             completeTitle: "Complete WeChat sign-up",
             newAccount: "Complete registration to use WeChat. If you already have an account, sign in and link WeChat in account settings.",
@@ -151,7 +160,7 @@ export const enUS: Messages = {
             loginTitle: "Welcome to {{brand}}",
             registerTitle: "Create your {{brand}} account",
             recoveryTitle: "Reset your password",
-            recoveryDescription: "Verify your account email, then set a new password.",
+            recoveryDescription: "Verify your linked contact, then set a new password.",
             dialogLabel: "Sign in or sign up",
             tagline: "An AI-powered studio for film and short drama",
             features: {
@@ -190,6 +199,9 @@ export const enUS: Messages = {
             newAccount: "This account isn't registered yet. Confirm your password to create it and sign in.",
             changeAccount: "Change account",
             createAndLogin: "Create account and sign in",
+            registrationSessionPending: "Your account has been created. We are restoring your sign-in session. If you cannot continue, retry or sign in with this account.",
+            retrySession: "Retry sign-in recovery",
+            sessionUnavailable: "We could not confirm an active sign-in session. Please retry or sign in again.",
             agreeForSignup: "New accounts agree to",
             emailRequired: "Please enter an email",
             emailRequiredPlaceholder: "Email (required), used for sign-in and password recovery",
@@ -327,6 +339,7 @@ export const enUS: Messages = {
             not_found: "The requested item doesn't exist or was deleted",
             rate_limited: "Too many requests. Try again later.",
             quota_exceeded: "You've exceeded your available quota",
+            agent_history_capacity_exceeded: "Agent history is full. Ask an administrator to raise the Agent history limit or clear your history.",
             storage_capacity_exceeded: "Not enough account storage. Clean up assets or buy more storage, then try again.",
             storage_read_only: "Account storage is over the limit. You can only read, delete or buy more storage.",
             unavailable: "The service is temporarily unavailable. Try again later.",

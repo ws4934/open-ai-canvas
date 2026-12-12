@@ -133,6 +133,15 @@ export const deDE: Messages = {
         },
     },
     auth: {
+        phone: {
+            bind: "Telefonnummer verknüpfen",
+            change: "Telefonnummer ändern",
+            unbound: "Keine Telefonnummer verknüpft",
+            saved: "Telefonnummer bestätigt und gespeichert",
+            failed: "Telefonnummer konnte nicht gespeichert werden",
+            cancel: "Abbrechen",
+            setPasswordFirst: "Bestätige deine Identität mit der ursprünglichen Anmeldemethode und lege oben ein Passwort fest.",
+        },
         wechat: {
             completeTitle: "WeChat-Registrierung abschließen",
             newAccount: "Schließen Sie die Registrierung ab. Mit einem bestehenden Konto melden Sie sich zuerst an und verknüpfen WeChat in den Kontoeinstellungen.",
@@ -152,7 +161,7 @@ export const deDE: Messages = {
             loginTitle: "Willkommen bei {{brand}}",
             registerTitle: "{{brand}}-Konto erstellen",
             recoveryTitle: "Passwort zurücksetzen",
-            recoveryDescription: "Bestätige die E-Mail deines Kontos und lege ein neues Passwort fest.",
+            recoveryDescription: "Bestätige deine verknüpften Kontaktdaten und lege ein neues Passwort fest.",
             dialogLabel: "Anmelden oder registrieren",
             tagline: "KI-gestütztes Studio für Film und Kurzserien",
             features: {
@@ -191,6 +200,9 @@ export const deDE: Messages = {
             newAccount: "Dieses Konto ist noch nicht registriert. Bestätige dein Passwort, um es zu erstellen und dich anzumelden.",
             changeAccount: "Konto ändern",
             createAndLogin: "Konto erstellen und anmelden",
+            registrationSessionPending: "Ihr Konto wurde erstellt. Die Anmeldung wird wiederhergestellt. Falls Sie nicht fortfahren können, versuchen Sie es erneut oder melden Sie sich mit diesem Konto an.",
+            retrySession: "Anmeldung wiederherstellen",
+            sessionUnavailable: "Eine aktive Anmeldung konnte nicht bestätigt werden. Versuchen Sie es erneut oder melden Sie sich erneut an.",
             agreeForSignup: "Neue Konten akzeptieren",
             emailRequired: "Bitte E-Mail-Adresse eingeben",
             emailRequiredPlaceholder: "E-Mail (Pflichtfeld), für Anmeldung und Passwortwiederherstellung",
@@ -328,6 +340,7 @@ export const deDE: Messages = {
             not_found: "Der angeforderte Inhalt existiert nicht oder wurde gelöscht",
             rate_limited: "Zu viele Anfragen. Später erneut versuchen.",
             quota_exceeded: "Dein verfügbares Kontingent ist überschritten",
+            agent_history_capacity_exceeded: "Der Agent-Verlauf ist voll. Bitte die Administration, das Limit für den Agent-Verlauf zu erhöhen oder deinen Verlauf zu löschen.",
             storage_capacity_exceeded: "Nicht genug Kontospeicher. Assets bereinigen oder Speicher kaufen und erneut versuchen.",
             storage_read_only: "Kontospeicher überschritten: nur Lesen, Löschen oder Speicherkauf möglich.",
             unavailable: "Der Dienst ist vorübergehend nicht verfügbar. Später erneut versuchen.",

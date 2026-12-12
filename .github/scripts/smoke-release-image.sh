@@ -22,7 +22,13 @@ wait_ready() {
 }
 start
 wait_ready
-curl -fsS "http://$port/" | grep -qi '<!doctype html>'
+homepage=$(curl -fsS "http://$port/")
+grep -qi '<!doctype html>' <<<"$homepage"
+grep -Fq '<title>织影</title>' <<<"$homepage"
+grep -Fq "href=\"http://$port/\"" <<<"$homepage"
+docker exec "$container" pg_dump --version
+docker exec "$container" test -s /data/system/inspiration-content/embedded.json
+curl -fsS "http://$port/inspirations/manifest.json" | jq -e '.sources.seedance.count > 0'
 curl -fsS "http://$port/api/system/version" | jq -e --arg version "${RELEASE_VERSION:?}" '.data.build.version == $version'
 # A sentinel mtime proves recreation has not recopied the image seed over the program.
 docker exec "$container" touch -t 200001010000 /data/system/bin/yingce-backend

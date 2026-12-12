@@ -87,7 +87,7 @@
   "apiVersion": "yingce.plugin/v2",
   "id": "xai-video",
   "name": "xAI Video",
-  "version": "2.1.0",
+  "version": "2.1.1",
   "author": "xAI / 影策",
   "description": "xAI Video 独立请求协议插件。",
   "documentation": "<当前插件的完整 documentation，由 README.md 与 docs/interface.md 拼接而成；为避免 JSON 递归，此处不重复展开正文。>",
@@ -125,6 +125,10 @@
         "auth": {
           "type": "bearer",
           "field": "apiKey"
+        },
+        "videoReferences": {
+          "layout": "reference-only-images",
+          "token": "参考图{n}"
         },
         "parameters": [
           {

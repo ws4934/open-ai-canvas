@@ -1,6 +1,7 @@
 package webui
 
 import (
+	"bytes"
 	"encoding/base64"
 	"errors"
 	"io"
@@ -20,7 +21,7 @@ import (
 
 // NewHandler composes the embedded SPA with the existing API NoRoute handler.
 // Development builds remain API-only and do not require a frontend build.
-func NewHandler(dataDir string, fallback gin.HandlerFunc) (gin.HandlerFunc, error) {
+func NewHandler(dataDir string, fallback gin.HandlerFunc, renderIndex func(*gin.Context, []byte) []byte) (gin.HandlerFunc, error) {
 	files, err := releaseFiles()
 	if err != nil {
 		return nil, err
@@ -30,16 +31,29 @@ func NewHandler(dataDir string, fallback gin.HandlerFunc) (gin.HandlerFunc, erro
 	}
 	info := buildinfo.Current()
 	identity := base64.RawURLEncoding.EncodeToString([]byte(info.Version + "\n" + info.Commit + "\n" + info.BuildTime))
-	return newHandler(files, dataDir, identity, fallback, time.Now())
+	return newHandler(files, dataDir, identity, fallback, renderIndex, time.Now())
 }
 
-func newHandler(files fs.FS, dataDir, identity string, fallback gin.HandlerFunc, now time.Time) (gin.HandlerFunc, error) {
-	index, err := fs.Stat(files, "index.html")
-	if err != nil || index.IsDir() || index.Size() == 0 {
+func newHandler(files fs.FS, dataDir, identity string, fallback gin.HandlerFunc, renderIndex func(*gin.Context, []byte) []byte, now time.Time) (gin.HandlerFunc, error) {
+	index, err := fs.ReadFile(files, "index.html")
+	if err != nil || len(index) == 0 {
 		return nil, errors.New("embedded frontend index.html is missing or empty")
+	}
+	// A build-only ETag would keep serving stale branding after an admin edit.
+	serveIndex := func(c *gin.Context) {
+		body := renderIndex(c, index)
+		c.Status(http.StatusOK)
+		c.Header("Cache-Control", "no-cache, must-revalidate")
+		c.Header("X-Content-Type-Options", "nosniff")
+		c.Header("Content-Type", "text/html; charset=utf-8")
+		http.ServeContent(c.Writer, c.Request, "index.html", time.Time{}, bytes.NewReader(body))
 	}
 	cache, err := publishAssets(files, dataDir, identity, now)
 	if err != nil {
+		return nil, err
+	}
+	inspirationRoot := filepath.Join(dataDir, "system", "inspiration-content")
+	if err := publishInspirationLock(files, inspirationRoot); err != nil {
 		return nil, err
 	}
 	staticDirectories := map[string]bool{"/assets/": true}
@@ -75,7 +89,10 @@ func newHandler(files fs.FS, dataDir, identity string, fallback gin.HandlerFunc,
 		}
 		name := strings.TrimPrefix(requestPath, "/")
 		if requestPath == "/" || pageAlias(requestPath) || name == "index.html" {
-			serveFile(c, files, "index.html", identity, false)
+			serveIndex(c)
+			return
+		}
+		if serveInspirationOverride(c, inspirationRoot, name) {
 			return
 		}
 		if serveFile(c, files, name, identity, strings.HasPrefix(name, "assets/")) {
@@ -108,7 +125,7 @@ func newHandler(files fs.FS, dataDir, identity string, fallback gin.HandlerFunc,
 			missing(c)
 			return
 		}
-		serveFile(c, files, "index.html", identity, false)
+		serveIndex(c)
 	}, nil
 }
 

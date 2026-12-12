@@ -2,6 +2,13 @@
 ARG WEB_STAGE=web-build
 ARG BINARY_STAGE=app-build
 
+FROM --platform=$BUILDPLATFORM golang:1.25-alpine AS inspiration-installer
+ARG TARGETOS
+ARG TARGETARCH
+COPY docker/inspiration-release/main.go docker/inspiration-release/update.go /src/
+RUN --mount=type=cache,target=/root/.cache/go-build \
+    CGO_ENABLED=0 GOOS=$TARGETOS GOARCH=$TARGETARCH go build -trimpath -ldflags='-s -w' -o /out/canvas-inspiration-store /src/main.go /src/update.go
+
 FROM --platform=$BUILDPLATFORM oven/bun:1.3.9 AS web-build
 WORKDIR /src/web
 COPY web/package.json web/bun.lock ./
@@ -11,6 +18,8 @@ COPY assets /src/assets
 COPY web ./
 COPY backend/internal/ecommerceagent/platform_knowledge.json /src/backend/internal/ecommerceagent/platform_knowledge.json
 COPY backend/internal/app/appearance_theme_packs.json /src/backend/internal/app/appearance_theme_packs.json
+COPY backend/internal/app/agent_workspace_pages.json /src/backend/internal/app/agent_workspace_pages.json
+COPY backend/internal/app/video_model_presets.json /src/backend/internal/app/video_model_presets.json
 ARG VITE_TLDRAW_LICENSE_KEY
 ARG BUILD_VERSION
 ARG BUILD_COMMIT=unknown
@@ -34,13 +43,14 @@ ARG TARGETOS
 ARG TARGETARCH
 RUN --mount=type=cache,target=/root/.cache/go-build \
     PAYMENT_PLUGIN_GOOS="$TARGETOS" PAYMENT_PLUGIN_GOARCH="$TARGETARCH" PAYMENT_PLUGIN_CGO_ENABLED=0 \
-    sh plugin-packages/build-packages.sh --payments-only
+    sh plugin-packages/build-packages.sh --payments-only \
+    && sh plugin-packages/verify-payment-packages.sh --compare-build "$TARGETOS" "$TARGETARCH"
 
 FROM alpine:3.22 AS payment-package-smoke
 ARG TARGETOS
 ARG TARGETARCH
 RUN apk add --no-cache unzip
-COPY --from=payment-package-build /src/plugin-packages /src/plugin-packages
+COPY --from=payment-package-build /src/plugin-packages/*.yingce-plugin /src/plugin-packages/verify-payment-packages.sh /src/plugin-packages/
 RUN PAYMENT_PLUGIN_SMOKE_TEST=1 sh /src/plugin-packages/verify-payment-packages.sh "$TARGETOS" "$TARGETARCH"
 
 FROM node:22.19-alpine3.22 AS bundled-runtime
@@ -83,11 +93,13 @@ COPY dist/yingce-backend /out/yingce-backend
 FROM ${BINARY_STAGE} AS binary-assets
 
 FROM node:22.19-alpine3.22 AS runtime
-RUN apk add --no-cache ca-certificates tzdata wget ffmpeg su-exec \
+RUN apk add --no-cache ca-certificates tzdata wget ffmpeg su-exec postgresql17-client \
     && addgroup -S app && adduser -S app -G app
 WORKDIR /app
 ENV GIN_MODE=release CANVAS_BACKEND_ADDR=:8080 CANVAS_BACKEND_DATA_DIR=/data CANVAS_MANAGED_BINARY_PATH=/data/system/bin/yingce-backend
 COPY --from=binary-assets /out/yingce-backend /opt/canvas/yingce-backend
+COPY --from=inspiration-installer /out/canvas-inspiration-store /usr/local/bin/canvas-inspiration-store
+COPY --chmod=755 docker/canvas-inspiration-update.sh /usr/local/bin/canvas-inspiration-update
 COPY docker/canvas-entrypoint.sh /usr/local/bin/canvas-entrypoint
 RUN chmod 0755 /usr/local/bin/canvas-entrypoint /opt/canvas/yingce-backend
 ENTRYPOINT ["/usr/local/bin/canvas-entrypoint"]

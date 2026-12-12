@@ -55,6 +55,18 @@ func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task,
 	if err != nil {
 		return nil, err
 	}
+	layeredGeneration, err := taskInputRequestsLayeredGeneration(normalizedInput)
+	if err != nil {
+		return nil, err
+	}
+	if layeredGeneration {
+		// 分层规格是执行合同，不信任调用方是否同步了顶层 operation。
+		req.Operation = ImageOperationLayeredGeneration
+	}
+	draftBinding, err := s.prepareVideoDraftTask(userID, &req, normalizedInput)
+	if err != nil {
+		return nil, err
+	}
 	if err := s.requireTaskGenerationFeatures(userID, req.ProjectID, taskType, req.Operation, req.workbenchKind, normalizedInput); err != nil {
 		return nil, err
 	}
@@ -191,6 +203,19 @@ func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task,
 		workbenchKind = workbenchKindFromTaskInput(normalizedInput, taskType)
 	}
 	task := model.Task{ID: newID(), UserID: userID, TraceID: req.TraceID, RequestID: req.RequestID, ProjectID: req.ProjectID, Type: taskType, WorkbenchKind: workbenchKind, Status: model.TaskStatusQueued, Stage: "等待队列调度", Progress: 5, Prompt: prompt, Operation: req.Operation, Provider: req.Provider, Model: req.Model}
+	var selected *model.ChannelModel
+	if routed != nil {
+		selected = &routed.ChannelModel
+	}
+	task.ProtocolBindingJSON, err = s.captureTaskProtocolBinding(normalizedInput, selected)
+	if err != nil {
+		return nil, err
+	}
+	if draftBinding != nil {
+		if err := requireSameVideoDraftBinding(*draftBinding, task.ProtocolBindingJSON); err != nil {
+			return nil, err
+		}
+	}
 	if req.admission != nil {
 		task.ID = req.admission.ID
 		task.AgentRunID = req.admission.AgentRunID
@@ -269,6 +294,10 @@ func (s *Service) CreateTask(userID string, req CreateTaskRequest) (*model.Task,
 	err = s.createTaskWithinStorageQuota(&task, billingOrder, policy)
 	if errors.Is(err, repository.ErrActiveTaskLimit) {
 		return nil, BadAuthRequest(fmt.Sprintf("同时排队或运行的任务最多 %d 个，请等待已有任务完成", policy.Task.ActiveTaskLimit))
+	}
+	var poolErr *repository.InsufficientPoolCreditsError
+	if errors.As(err, &poolErr) {
+		return nil, BadAuthRequest(poolErr.Error())
 	}
 	if errors.Is(err, repository.ErrInsufficientCredits) {
 		return nil, BadAuthRequest("积分不足，请先使用兑换码充值")
@@ -352,7 +381,8 @@ func (s *Service) resolveTaskModelSelection(userID string, input map[string]any,
 			return nil, input, err
 		}
 		intent := ModelRequestIntentFromTaskInput(input, taskType, operation)
-		routed, err := s.ResolveLogicalModel(access, logicalModelID, intent)
+		metadata, _ := input["metadata"].(map[string]any)
+		routed, err := s.resolveLogicalModel(access, logicalModelID, intent, metadataString(metadata, "videoDraftRouteId"))
 		if err != nil {
 			return nil, input, err
 		}
@@ -417,6 +447,7 @@ func applyRoutedProviderSelection(input map[string]any, routed *RoutedModel) map
 	// interfaceType；缺失会让依赖协议的尺寸换算（比例 → 像素）静默跳过，把 16:9 这类比例
 	// 原样发给只认 WIDTHxHEIGHT 的上游（OpenAI Images 直接拒绝）。
 	nextConfig["interfaceType"] = string(routed.ChannelModel.Protocol)
+	nextConfig["protocolRelease"], nextConfig["priceRevision"], nextConfig["profileRevision"] = routed.ChannelModel.ProtocolRelease, routed.ChannelModel.PriceVersion, routed.ChannelModel.CapabilityVersion
 	providerModelKey := routed.ChannelModel.ProviderModelKey
 	if routed.PriceTier != nil {
 		nextConfig["priceTierId"] = routed.PriceTier.ID
@@ -473,6 +504,26 @@ func normalizeTaskInput(input map[string]any) (map[string]any, error) {
 		normalized["canvasSnapshot"] = compactPersistedValue(snapshot)
 	}
 	return normalized, nil
+}
+
+func taskInputRequestsLayeredGeneration(input map[string]any) (bool, error) {
+	mode := strings.TrimSpace(stringValue(input["mode"]))
+	layering, hasLayering := input["layering"]
+	if hasLayering && layering != nil {
+		if mode != "image" {
+			return false, BadAuthRequest("只有图片任务可以携带分层生成规格")
+		}
+		return true, nil
+	}
+	metadata, _ := input["metadata"].(map[string]any)
+	settings, _ := metadata["layeredGeneration"].(map[string]any)
+	if settings == nil || settings["enabled"] != true {
+		return false, nil
+	}
+	if mode != "image" {
+		return false, BadAuthRequest("只有图片任务可以开启分层生成")
+	}
+	return true, nil
 }
 
 func workbenchKindFromTaskInput(input map[string]any, taskType string) string {
@@ -642,11 +693,23 @@ func (s *Service) resolveSystemChannelModelSelection(access *userGroupAccess, in
 		capabilitySpec = &spec
 	}
 	applyChannelCapabilityDefaults(nextConfig, channelModel.Capability, capabilityConfig)
+	// layerCount 属于路由与计价规格，不属于协议声明的图片参数，不能交给参数解析器。
+	var layeredLayerCount any
+	if explicit, ok := input["capabilityOptions"].(map[string]any); ok {
+		if value, exists := explicit[ImageOptionLayerCount]; exists {
+			layeredLayerCount = value
+		}
+	}
+	if layeredLayerCount == nil {
+		if value, exists := nextConfig[ImageOptionLayerCount]; exists && value != nil {
+			layeredLayerCount = value
+		}
+	}
 	if capabilityConfig != nil && capabilityConfig.Image != nil && capabilityConfig.Image.Parameters != nil {
 		parameters := capabilityConfig.Image.Parameters
 		values := declaredImageParameterValues(nextConfig, parameters)
 		if explicit, ok := input["capabilityOptions"].(map[string]any); ok {
-			values = explicit
+			values = imageProtocolParameterValues(explicit)
 		}
 		if value, ok := values["size"]; ok && capabilitySpec != nil && capabilityImageSizePresetMatches(*capabilitySpec, value, values) {
 			values = maps.Clone(values)
@@ -676,6 +739,14 @@ func (s *Service) resolveSystemChannelModelSelection(access *userGroupAccess, in
 		declaredOptions = capabilitySpec.Options
 	}
 	input["capabilityOptions"] = capabilityOptionsFromConfig(channelModel.Capability, nextConfig, declaredOptions)
+	if layeredLayerCount != nil && normalizeCapability(channelModel.Capability) == "image" {
+		options, _ := input["capabilityOptions"].(map[string]any)
+		if options == nil {
+			options = map[string]any{}
+			input["capabilityOptions"] = options
+		}
+		options[ImageOptionLayerCount] = layeredLayerCount
+	}
 
 	intent := ModelRequestIntentFromTaskInput(input, taskType, operation)
 	if capabilitySpec != nil && normalizeCapability(intent.Capability) == "image" {
@@ -743,6 +814,7 @@ func (s *Service) resolveSystemChannelModelSelection(access *userGroupAccess, in
 	nextConfig["priceTierId"] = priceTier.ID
 	nextConfig["providerModelKey"] = firstNonEmpty(priceTier.ProviderModelKey, channelModel.ProviderModelKey, channelModel.ModelKey)
 	nextConfig["interfaceType"] = string(channelModel.Protocol)
+	nextConfig["protocolRelease"], nextConfig["priceRevision"], nextConfig["profileRevision"] = channelModel.ProtocolRelease, channelModel.PriceVersion, channelModel.CapabilityVersion
 	nextConfig["apiFormat"] = channelAPIFormatForProtocol(channel.APIFormat, channelModel.Protocol)
 	return input, nil
 }
