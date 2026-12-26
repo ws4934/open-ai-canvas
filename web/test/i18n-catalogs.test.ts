@@ -56,6 +56,15 @@ describe("i18n catalogs", () => {
         for (const area of Object.keys(AREA_CATALOGS)) expect(Object.keys(zhCN)).not.toContain(area);
     });
 
+    test("the welcome page does not describe MITNC-1.1 as an open-source license", () => {
+        for (const { code } of SUPPORTED_LOCALES) {
+            const welcome = flatten(AREA_CATALOGS.account[code].welcome);
+            for (const text of Object.values(welcome)) {
+                expect(text, code).not.toMatch(/开源|open[- ]source|quelloffen|オープンソース|오픈\s?소스|MIT License/i);
+            }
+        }
+    });
+
     test("every locale uses the configured brand instead of the upstream name", () => {
         for (const { code } of SUPPORTED_LOCALES) {
             for (const brand of ["织影", "Custom Studio"]) {

@@ -1,5 +1,13 @@
 # CHANGELOG
 
+## v1.6.8.39
+
+- 合并上游主线至 `33f43b74`，共 56 个提交。画布改进框选、连线剪断、滚轮平移、批量排列与缩放性能；团队支持转让所有权、解散和积分退回。
+- 短剧支持分集非阻断警告、剧本容错解析、原任务媒体恢复和成片质检。新增素材解析、模型试算与 Yir、HaryAI、Seedance、Gemini Image 等协议更新。
+- 新增默认关闭的本地连接，支持设备配对、CLI 和 MCP。Bridge 客户端独立安装，见[源码构建与接入指南](https://github.com/ws4934/open-ai-canvas/blob/v1.6.8.39/docs/content/docs/overview/bridge-cli.mdx)；外部反代需为 `/api/bridge/v1/connect` 转发 WebSocket。
+- **升级前**：先结束活动任务并停止写入，成套备份数据库及后端数据目录（含资源、插件与 `.settings-key`）。从 v1.6.8.38 升级时，应用启动自动迁移主账本 126 → 131、扩展账本 5 → 6。旧 SQLite 部署的内联媒体迁移失败会阻止启动。迁移后回退旧版需恢复配套备份。跨域登录须配置明确的 `CANVAS_CORS_ORIGINS`，通配符不再允许携带凭据。
+- 上游项目许可由 MIT 改为 [MITNC-1.1](https://github.com/ws4934/open-ai-canvas/blob/v1.6.8.39/LICENSE)（源码可用，含排除条款）。原有版权及组件许可见 [NOTICE](https://github.com/ws4934/open-ai-canvas/blob/v1.6.8.39/NOTICE)。
+
 ## v1.6.8.38
 
 - 合并上游主线至 `1d30d601`（含 v1.9.2 及之后 28 个提交）。新增团队空间、素材共享、发现广场和画布双模式导入导出，支持跨空间转交画布。

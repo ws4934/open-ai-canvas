@@ -46,6 +46,8 @@ func programUpdateStartsWork(method, path string) bool {
 		return true
 	case "/api/agent/analyze", "/api/agent/recommend", "/api/agent/help-write", "/api/agent/generate", "/api/agent/generate/stream", "/api/ecommerce/creative-directions", "/api/yoru/messages":
 		return true
+	case "/api/bridge/jobs", "/api/workbench/media-parse", "/api/admin/workbench/media-parse/test":
+		return true
 	}
 	if strings.HasPrefix(path, "/api/ecommerce/projects/") && strings.HasSuffix(path, "/tasks") {
 		return true

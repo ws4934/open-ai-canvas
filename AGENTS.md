@@ -2,6 +2,11 @@
 
 本文件是织影仓库中 AI、自动化工具和协作者的工作约定。用户当前任务优先于本文件；本文件优先于个人习惯。所有结论应能回溯到代码、配置、测试、日志或文档，不用历史印象替代现状。
 
+> **权威文档层级（防跨模型失真）**：
+> 1. **终极真相**：仓库代码、`backend/internal/architecture_test.go`（分层静态守卫）与 Compose / 脚本配置。
+> 2. **工程规范**：本文件第 3 至 8 节、[代码功能地图](docs/content/docs/backend/code-map.mdx) 与 [UI 设计系统规范](docs/plans/ui-design-system.mdx)。
+> 3. **现行专题与索引**：见 [docs/index.md](docs/index.md)。`docs/design/` 与 `docs/plans/` 仅作专项参考或演进计划，引用前须核对代码现状，不得覆盖代码与权威规范。
+
 ## 1. 项目边界
 
 织影（`ws4934/open-ai-canvas`）以上游 `ddcat-ai/open-ai-canvas` 为产品基线，只维护织影品牌和统一部署、发布、网页更新及程序回退链路。图片/视频生成 UI、模型协议、Agent、短剧及其他业务能力跟随上游，不恢复旧 fork 的独立实现。公开接口、数据结构和部署配置可能直接调整；数据升级边界以系统更新文档为准。
@@ -44,7 +49,7 @@ cd web && bun run dev
 
 ### 其他本地开发说明
 
-1. 先读取任务涉及的入口、调用方、配置、锁文件和相邻测试；先理解现状，再决定是否抽象或重构。
+1. 按改动定位入口与调用方。行为变更看相邻测试，依赖或构建变更查配置与锁文件，依据实际职责决定是否重构。
 2. 使用 `rg` / `rg --files` 搜索，优先并行读取相关文件。不要为了“统一风格”改动无关模块、依赖、格式或用户已有修改。
 3. 先形成目标边界：页面负责什么、service 负责什么、handler/service/repository 如何分层、数据和错误如何流动。新增 helper 必须消除真实重复或隔离明确协议，不能只透传参数。
 4. 检查 `git status --short`。不覆盖、不回滚、不清理非本次产生的变更；不使用 `git reset --hard`、`git checkout --` 或宽范围删除。
@@ -65,7 +70,7 @@ cd web && bun run dev
 
 ### 后端
 
-- `backend/internal/handler/`：HTTP 入参、鉴权上下文、调用 service、返回统一响应；不放业务判断和数据库查询。
+- `backend/internal/handler/`：HTTP 入参、鉴权上下文、调用 service、返回统一响应（请求体严格解码用 `decodeStrictJSON`，绑定失败统一 `failBind`，业务错误统一 `failService`）；不放业务判断和数据库查询，禁止 import `internal/app`、`internal/repository`、`internal/database`、`gorm.io/gorm`（由 `backend/internal/architecture_test.go` 静态守护）。
 - `backend/internal/service/`：稳定导入面。只再导出 `internal/app` 的类型、常量和包级函数（`aliases_*.go`）。handler/cmd 继续 import 本包。
 - `backend/internal/app/`：HTTP 组合根和尚未拆出的业务实现。校验、权限、跨域编排从这里进入。画布生成调度仍主要在 `provider.go`；文本 / 图片 / 视频遗留 / 音频 / HTTP / 声明式协议分别在 `provider_text.go`、`provider_image.go`、`provider_video.go`、`provider_audio.go`、`provider_http_client.go`、`provider_protocol.go`。技能库在 `internal/skills`，提示词与风格在 `internal/prompts`，登录注册在 `internal/auth`，画布分享在 `internal/canvas`，资源引用解析在 `internal/assets`，运行时策略/限流/worker 在 `internal/platform`，错误码与通用工具在 `internal/kernel`，出站 SSRF 在 `internal/outbound`，Agent 上下文检查点契约在 `internal/agentcontext`。域包不得 import `internal/service` 或 `internal/app`。
 - `backend/internal/repository/`：GORM 查询和持久化；不承载业务策略。
@@ -129,13 +134,13 @@ cd web && bun run dev
 - 节点和对象名称要有可发现的铅笔入口并支持单击编辑；双击或右键不能是唯一入口。图片节点保持原始比例，面板不能长期遮挡主要画布空间。
 - Ant Design 共性主题和控件状态集中在 `web/src/lib/app-theme.ts` / `AppProviders`。自带外壳的产品弹窗用 `AppModal flush`，侧栏用 `AppDrawer`；不要再复制 `padding: 0` 的 Modal styles。内容外壳仍是 `.ant-modal-container`。
 - 第三方覆盖限定在具体组件，不新增全局 `.ant-modal-*`、`.dark .ant-switch-*`、`.ant-checkbox-*` 或 Segmented 状态补丁。新增 CSS 前先搜索同名选择器，回到唯一源规则修改。
-- 遵循 `docs/ui-design-system.md` 及项目三层 token：Primitive → Semantic → Component。inline style 优先引用 `var(--token-name)`，不要散落颜色、圆角、阴影和层级字面值。
+- 遵循 `docs/plans/ui-design-system.mdx` 及项目三层 token：Primitive → Semantic → Component。inline style 优先引用 `var(--token-name)`，不要散落颜色、圆角、阴影和层级字面值。
 - 主操作、普通选中、Checkbox/Radio、Switch 是不同颜色角色；持久切换使用 `aria-pressed`，`type="primary"` 只表示当前主要命令。尊重 `prefers-reduced-motion`，键盘导航保留 `:focus-visible`。
 - 修改既有页面时直接修改真实组件、样式和路由。不得创建独立 HTML 来代替真实页面验证；只有用户明确要求原型或隔离设计稿时才可生成，并放在仓库根目录的 `.local/tmp/` 或用户指定位置，不得放入 `web/public/` 或产品构建目录。
 
 ## 7. 本地开发、部署和数据目录
 
-- 先阅读 `.env.example` 和对应 Compose 文件。宿主机后端开发必须使用 Git 忽略的 `.local/project-workbench-debug`，通过 `CANVAS_BACKEND_DATA_DIR` 显式指定；不要把 `backend/data` 当作开发账号数据库。
+- 配置本地环境、调整部署或排查启动问题时，查 `.env.example` 和所用的 Compose 文件。宿主机后端开发必须使用 Git 忽略的 `.local/project-workbench-debug`，通过 `CANVAS_BACKEND_DATA_DIR` 显式指定；不要把 `backend/data` 当作开发账号数据库。
 - 本地缓存放 `.local/cache`；不要提交数据库、上传文件、`.env`、真实密钥、构建产物或编辑器配置。
 - 会话中使用的临时文件统一放在仓库根目录的 `.local/tmp/`，包括临时脚本、生成的图片和视频、下载素材及中间产物。需要时创建该目录，用户明确指定存放位置时按其要求执行。
 - Compose 默认使用 PostgreSQL 与 Redis 容器，不回落 SQLite。Docker 热更新使用 `docker-compose.dev.yml`；本地构建使用默认 `docker-compose.yml` 或 `docker-compose.local.yml`。可选宿主机调试显式指定 `CANVAS_DATABASE_DRIVER=sqlite` 和 `CANVAS_BACKEND_DATA_DIR=../.local/project-workbench-debug`，`web/` 使用 Bun/Vite；不要用 pnpm/npm 覆盖同一套 `node_modules`，也不要提交 `pnpm-lock.yaml` 或 `package-lock.json`。

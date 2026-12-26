@@ -496,7 +496,7 @@ export const zhCN = {
     welcome: {
         openFailed: "暂时无法打开欢迎页，请稍后重试。",
         chapters: {
-            opening: { label: "序幕", subtitle: "让一个故事，从文字走向银幕。", description: "面向 AI 影视与短剧创作的开源工作台。" },
+            opening: { label: "序幕", subtitle: "让一个故事，从文字走向银幕。", description: "面向 AI 影视与短剧创作的工作台。" },
             story: { label: "故事", title: "一念，成故事。" },
             world: { label: "角色", title: "让想象，有了面孔。" },
             shots: { label: "分镜", title: "字里行间，皆是镜头。" },
@@ -592,7 +592,8 @@ export const zhCN = {
         showcaseAlt: "{{brand}}{{name}}界面",
         endingLine1: "你的故事，",
         endingLine2: "现在开始。",
-        footer: "开源 AI 影视创作工作台",
+        footer: "AI 影视创作工作台",
+        notices: "版权声明",
         creditLicense: "{{credit}} · 署名与许可",
         filmLabel: "{{title}}影片片段",
         closeFilm: "关闭影片",

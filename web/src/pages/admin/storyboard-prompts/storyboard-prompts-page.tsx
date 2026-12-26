@@ -9,7 +9,7 @@ import { AdminSearchInput } from "../components/admin-search-input";
 import { AdminDrawer } from "@/pages/admin/ui/overlays";
 import { AdminFieldTag, AdminRecordCell, AdminRecordTime } from "@/pages/admin/ui/record";
 import { PromptCodeEditor, type PromptCodeEditorHandle } from "@/components/prompt/prompt-code-editor";
-import { createAdminPromptTemplate, deleteAdminPromptTemplate, listAdminPromptTemplates, updateAdminPromptTemplate, type PromptOperationDefinition, type PromptTemplate } from "@/services/api/auth";
+import { createAdminPromptTemplate, deleteAdminPromptTemplate, listAdminPromptTemplates, updateAdminPromptTemplate, type PromptOperationDefinition, type PromptTemplate } from "@/services/api/admin-prompts";
 import { AdminPageFrame } from "../components/admin-shell";
 import { AdminDataTable, AdminRowActions, AdminStatusBadge, AdminTableEmpty, PaginationBar } from "../components/admin-ui";
 import { Select } from "@/components/ui/base/select";

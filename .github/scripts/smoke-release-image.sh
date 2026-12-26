@@ -26,6 +26,9 @@ homepage=$(curl -fsS "http://$port/")
 grep -qi '<!doctype html>' <<<"$homepage"
 grep -Fq '<title>织影</title>' <<<"$homepage"
 grep -Fq "href=\"http://$port/\"" <<<"$homepage"
+for notice in LICENSE NOTICE; do
+  curl -fsS "http://$port/$notice.txt" | cmp "$notice" -
+done
 docker exec "$container" pg_dump --version
 docker exec "$container" test -s /data/system/inspiration-content/embedded.json
 curl -fsS "http://$port/inspirations/manifest.json" | jq -e '.sources.seedance.count > 0'

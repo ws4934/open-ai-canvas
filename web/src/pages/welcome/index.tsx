@@ -251,10 +251,16 @@ function WelcomeExperience({ look, brandName, onLookChange }: { look: WelcomeLoo
             <footer className="welcome-footer">
                 <a href="/welcome">{brandName}</a>
                 <span>{t("account.welcome.footer")}</span>
-                <a href={`${github}/blob/main/LICENSE`} target="_blank" rel="noreferrer">
-                    Open Source · MIT License
-                    <ArrowUpRight size={12} />
-                </a>
+                <div className="welcome-legal">
+                    <a href="/LICENSE.txt" target="_blank" rel="noreferrer">
+                        MITNC-1.1
+                        <ArrowUpRight size={12} />
+                    </a>
+                    <a href="/NOTICE.txt" target="_blank" rel="noreferrer">
+                        {t("account.welcome.notices")}
+                        <ArrowUpRight size={12} />
+                    </a>
+                </div>
             </footer>
             {look.credit && (
                 <div className="welcome-media-credit">

@@ -503,7 +503,7 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
     welcome: {
         openFailed: "ウェルカムページを開けません。しばらくしてから再試行してください。",
         chapters: {
-            opening: { label: "序章", subtitle: "ひとつの物語を、文字からスクリーンへ。", description: "AI 映像とショートドラマ制作のためのオープンソースワークベンチ。" },
+            opening: { label: "序章", subtitle: "ひとつの物語を、文字からスクリーンへ。", description: "AI 映像とショートドラマの制作ワークスペース。" },
             story: { label: "物語", title: "ひらめきが、物語になる。" },
             world: { label: "キャラクター", title: "想像に、顔を与える。" },
             shots: { label: "絵コンテ", title: "行間のすべてが、ワンカットになる。" },
@@ -599,7 +599,8 @@ export const jaJP: DeepStringRecord<typeof zhCN> = {
         showcaseAlt: "{{brand}} {{name}}の画面",
         endingLine1: "あなたの物語が、",
         endingLine2: "いま始まる。",
-        footer: "オープンソースの AI 映像制作ワークベンチ",
+        footer: "AI 映像制作ワークスペース",
+        notices: "著作権表示",
         creditLicense: "{{credit}} · クレジットとライセンス",
         filmLabel: "{{title}}の映像クリップ",
         closeFilm: "映像を閉じる",

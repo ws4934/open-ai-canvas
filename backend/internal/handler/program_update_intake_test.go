@@ -22,6 +22,7 @@ func TestProgramUpdateIntakeRoutes(t *testing.T) {
 		"/api/creation-runs/run/execute", "/api/ai/custom", "/api/ai/system/channel/v1/messages",
 		"/api/agent/analyze", "/api/agent/recommend", "/api/agent/help-write", "/api/agent/generate", "/api/agent/generate/stream",
 		"/api/ecommerce/creative-directions", "/api/ecommerce/projects/project/tasks", "/api/yoru/messages",
+		"/api/bridge/jobs", "/api/workbench/media-parse", "/api/admin/workbench/media-parse/test",
 	} {
 		if !programUpdateStartsWork(http.MethodPost, path) {
 			t.Errorf("new work not fenced: %s", path)
@@ -32,6 +33,7 @@ func TestProgramUpdateIntakeRoutes(t *testing.T) {
 		"/api/agent/runs/run/approvals/approval/decision", "/api/agent/runs/run/cancel", "/api/agent/bridge/model",
 		"/api/admin/system-update/start", "/api/admin/system-update/rollback", "/api/creation-runs/run/submissions/approve",
 		"/api/task/ecommerce-run/cancel", "/api/ecommerce/download", "/api/canvas/save", "/api/agent/quote",
+		"/api/bridge/jobs/job/cancel", "/api/bridge/jobs/job/reconcile", "/api/bridge/v1/artifacts/artifact/upload",
 	} {
 		if programUpdateStartsWork(http.MethodPost, path) {
 			t.Errorf("continuation fenced: %s", path)
@@ -49,7 +51,7 @@ func TestProgramUpdateIntakeMiddlewareMaintainsContinuations(t *testing.T) {
 	}
 	sqlDB, _ := db.DB()
 	t.Cleanup(func() { sqlDB.Close() })
-	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}); err != nil {
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}, &model.BridgeJob{}); err != nil {
 		t.Fatal(err)
 	}
 	svc := service.New(repository.New(db), t.TempDir())

@@ -503,7 +503,7 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
     welcome: {
         openFailed: "Die Willkommensseite kann derzeit nicht geöffnet werden. Bitte später erneut versuchen.",
         chapters: {
-            opening: { label: "Prolog", subtitle: "Eine Geschichte vom Wort auf die Leinwand bringen.", description: "Eine Open-Source-Werkbank für KI-Film und Kurzserien." },
+            opening: { label: "Prolog", subtitle: "Eine Geschichte vom Wort auf die Leinwand bringen.", description: "Eine Arbeitsumgebung für Filme und Kurzserien mit KI." },
             story: { label: "Geschichte", title: "Ein Gedanke wird zur Geschichte." },
             world: { label: "Figuren", title: "Der Fantasie ein Gesicht geben." },
             shots: { label: "Storyboard", title: "Zwischen den Zeilen: lauter Einstellungen." },
@@ -599,7 +599,8 @@ export const deDE: DeepStringRecord<typeof zhCN> = {
         showcaseAlt: "{{brand}} {{name}} Oberfläche",
         endingLine1: "Ihre Geschichte",
         endingLine2: "beginnt jetzt.",
-        footer: "Open-Source-Werkbank für KI-Filmproduktion",
+        footer: "Arbeitsumgebung für KI-Filmproduktion",
+        notices: "Urheberrechtshinweise",
         creditLicense: "{{credit}} · Namensnennung und Lizenz",
         filmLabel: "Filmausschnitt {{title}}",
         closeFilm: "Film schließen",

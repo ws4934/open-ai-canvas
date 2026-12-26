@@ -13,7 +13,7 @@
   <a href="SECURITY.md">安全策略</a>
 </p>
 
-织影是基于 [影策](https://github.com/ddcat-ai/open-ai-canvas) 的开源 AI 影视与短剧创作工作台，仅维护独立品牌和统一部署、发布、网页更新机制，其他功能跟随上游。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都可以自部署、自管理。
+织影是基于 [影策](https://github.com/ddcat-ai/open-ai-canvas) 的 AI 影视与短剧创作工作台，仅维护独立品牌和统一部署、发布、网页更新机制，其他功能跟随上游。上传一本小说，流水线会完成改编、拆集、建角色、出分镜，再逐段生成视频并合成成片；需要自由发挥时，可以在无限画布上用节点组织图片、视频、文本和世界引擎场景，也可以让 Agent 直接在画布上动手。模型渠道、技能、插件、素材和计费都可以自部署、自管理。
 
 <p align="center">
   <img src="assets/screenshots/storyboard.jpg" alt="短剧制作：分镜视图，每段显示镜头、台词、参考图和视频生成状态" width="100%">
@@ -47,6 +47,7 @@
 | <img src="assets/bbkingBra.jpg" alt="bbkingBra API" width="160"> | 商业 | bbkingBra API | 以稳定算力，承载漫剧每一段故事 | [newapi.bobby707.xyz](https://newapi.bobby707.xyz) |
 | <img src="assets/Yuxi.jpg" alt="Yuxi AI" width="160"> | 商业 | Yuxi AI | 面向个人创作者、漫剧工作室、企业，提供稳定 Seedance 等视频模型 API，做漫剧创作者高性价比的视频供应方。 | [yuxibox.xyz](https://yuxibox.xyz) |
 | <img src="assets/yingxi-ai.svg" alt="应汐 AI" width="160"> | 企业 | 应汐 AI | 运营主体为宁波应汐网络科技有限公司，面向个人创作者、漫剧工作室与开发者，提供文本、图片及视频模型 API，服务于 AI 绘图、分镜设计与视频创作。 | [yingxi.org](https://yingxi.org) |
+| <img src="assets/routerbox.png" alt="算力魔方" width="160"> | 商业 | 算力魔方 | 视频生成最低1分1秒，文本/生图模型源头，价格超低！ | [api.routerbox.cc](https://api.routerbox.cc) |
 
 --------
 
@@ -150,6 +151,7 @@
 - **明暗主题**：工作台支持明暗主题切换。
 - **社区技能**：短剧导演、运镜、分镜、H3 视频提示词和电商出图方法随安装提供。技能页可查看来源、选择 GitHub 子目录，并同步后续版本。[内置技能与更新](docs/content/docs/backend/skill-curation.mdx)
 - **灵感大厅**：沿用现有安装或升级流程即可获得配套内容包，管理员也可以单独更新图库。[灵感内容更新](docs/content/docs/overview/inspiration-content.mdx)
+- **本地连接**：管理员开启后，可配对个人设备，通过 CLI 或 MCP 操作画布和短剧。客户端独立安装，见 [Bridge 接入指南](docs/content/docs/overview/bridge-cli.mdx)。
 
 <p align="center">
   <img src="assets/screenshots/storyboard-dark.jpg" alt="暗色主题下的短剧分镜视图" width="100%">
@@ -334,7 +336,9 @@ cd docs && bun run types:check
 
 ## 许可证
 
-本项目采用 [MIT](LICENSE) 协议。项目特定代码的版权归 Open AI Canvas 贡献者所有；第三方组件按各自附带的许可证和版权声明使用。
+[![License: MITNC-1.1](https://img.shields.io/badge/License-MITNC--1.1-red.svg)](LICENSE)
+
+自 v1.6.8.39 起同步上游的 [MIT + No Capture License (MITNC-1.1)](LICENSE)（`LicenseRef-MITNC-1.1`）。这是含排除条款的源码可用许可。原有 MIT 版权声明、世界引擎及第三方组件的许可见 [NOTICE](NOTICE) 和相应组件目录。统一程序内可通过 `/LICENSE.txt` 与 `/NOTICE.txt` 查看全文。
 
 ---
 

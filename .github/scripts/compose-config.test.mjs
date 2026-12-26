@@ -52,6 +52,19 @@ function configuration(files, overrides = {}) {
 }
 
 for (const [name, files] of variants) {
+    test(name + " forwards the optional Bridge client release without adding a service", () => {
+        const values = {
+            CANVAS_BRIDGE_DOWNLOAD_BASE_URL: "https://downloads.example/bridge",
+            CANVAS_BRIDGE_VERSION: "2.1.1",
+            CANVAS_BRIDGE_SIGNED: "true",
+        };
+        const result = configuration(files, values);
+        assert.equal(result.status, 0, result.stderr || String(result.error));
+        const { services } = JSON.parse(result.stdout);
+        assert.equal(services.bridge, undefined);
+        for (const [key, value] of Object.entries(values)) assert.equal(services.backend.environment[key], value);
+    });
+
     test(name + " forwards explicit OIDC settings without enabling all private upstreams", () => {
         const values = {
             CANVAS_OIDC_ISSUER: "https://identity.example",

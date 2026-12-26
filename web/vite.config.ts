@@ -2,7 +2,7 @@ import { dirname, resolve } from "node:path";
 import { readFileSync } from "node:fs";
 import { fileURLToPath } from "node:url";
 import react from "@vitejs/plugin-react";
-import { defineConfig } from "vite";
+import { defineConfig, type Plugin } from "vite";
 
 import { startupChunks } from "./build/startup-chunks";
 import { resilientPreload } from "./build/resilient-preload";
@@ -15,8 +15,27 @@ const buildTime = process.env.CANVAS_BUILD_TIME?.trim() || process.env.VITE_BUIL
 const appChangelog = readFileSync(resolve(webDir, "../CHANGELOG.md"), "utf8");
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET?.trim() || "http://127.0.0.1:8080";
 
+// Keep the notices with the program even when a web update replaces the image seed.
+function projectNotices(): Plugin {
+    const notices = ["LICENSE", "NOTICE"].map((name) => ({ fileName: `${name}.txt`, source: readFileSync(resolve(webDir, "..", name)) }));
+    return {
+        name: "canvas-project-notices",
+        configureServer(server) {
+            server.middlewares.use((request, response, next) => {
+                const notice = notices.find(({ fileName }) => request.url?.split("?", 1)[0] === `/${fileName}`);
+                if (!notice || (request.method !== "GET" && request.method !== "HEAD")) return next();
+                response.setHeader("Content-Type", "text/plain; charset=utf-8");
+                response.end(request.method === "HEAD" ? undefined : notice.source);
+            });
+        },
+        generateBundle() {
+            for (const notice of notices) this.emitFile({ type: "asset", ...notice });
+        },
+    };
+}
+
 export default defineConfig({
-    plugins: [react(), resilientPreload(), startupChunks(), inspirationContent(webDir)],
+    plugins: [react(), resilientPreload(), startupChunks(), inspirationContent(webDir), projectNotices()],
     worker: { format: "es" },
     define: {
         __APP_VERSION__: JSON.stringify(appVersion),
@@ -27,6 +46,12 @@ export default defineConfig({
     },
     server: {
         proxy: {
+            "/api/bridge/v1/connect": {
+                target: apiProxyTarget,
+                ws: true,
+                changeOrigin: true,
+                xfwd: true,
+            },
             "/api": {
                 target: apiProxyTarget,
                 changeOrigin: true,

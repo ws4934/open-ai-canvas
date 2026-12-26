@@ -503,7 +503,7 @@ export const frFR: DeepStringRecord<typeof zhCN> = {
     welcome: {
         openFailed: "Impossible d'ouvrir la page d'accueil pour le moment. Réessayez plus tard.",
         chapters: {
-            opening: { label: "Prologue", subtitle: "Faire passer une histoire des mots à l'écran.", description: "Un atelier open source pour la création de films et de mini-séries par IA." },
+            opening: { label: "Prologue", subtitle: "Faire passer une histoire des mots à l'écran.", description: "Un atelier de création de films et de mini-séries par IA." },
             story: { label: "Histoire", title: "Une idée, une histoire." },
             world: { label: "Personnages", title: "Donner à l'imagination, un visage." },
             shots: { label: "Storyboard", title: "Entre les lignes, des plans." },
@@ -599,7 +599,8 @@ export const frFR: DeepStringRecord<typeof zhCN> = {
         showcaseAlt: "Interface {{name}} de {{brand}}",
         endingLine1: "Votre histoire,",
         endingLine2: "commence maintenant.",
-        footer: "Atelier open source de création cinématographique par IA",
+        footer: "Atelier de création cinématographique par IA",
+        notices: "Droits d’auteur",
         creditLicense: "{{credit}} · Attribution et licence",
         filmLabel: "Extrait du film {{title}}",
         closeFilm: "Fermer le film",

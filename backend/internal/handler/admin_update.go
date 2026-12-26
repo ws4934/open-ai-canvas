@@ -1,48 +1,31 @@
 package handler
 
 import (
-	"encoding/json"
 	"errors"
 	"io"
-	"net/http"
 
+	"yingce/backend/internal/model"
 	"yingce/backend/internal/service"
 
 	"github.com/gin-gonic/gin"
+	"github.com/gin-gonic/gin/binding"
 )
 
 func RegisterAdminUpdateRoutes(r *gin.RouterGroup, svc *service.Service) {
-	r.GET("/admin/system-update", func(c *gin.Context) {
-		actor, err := currentUser(c, svc)
-		if err != nil {
-			failService(c, err)
-			return
-		}
+	r.GET("/admin/system-update", withUser(svc, func(c *gin.Context, actor *model.User) {
 		status, err := svc.AdminUpdateStatus(c.Request.Context(), actor)
 		if err != nil {
 			failService(c, err)
 			return
 		}
 		ok(c, status)
-	})
-	r.POST("/admin/system-update/check", func(c *gin.Context) {
-		actor, err := currentUser(c, svc)
-		if err != nil {
-			failService(c, err)
-			return
-		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 1024)
+	}))
+	r.POST("/admin/system-update/check", withUser(svc, func(c *gin.Context, actor *model.User) {
 		var request struct {
 			Force *bool `json:"force"`
 		}
-		decoder := json.NewDecoder(c.Request.Body)
-		decoder.DisallowUnknownFields()
-		if err := decoder.Decode(&request); err != nil && !errors.Is(err, io.EOF) {
-			fail(c, http.StatusBadRequest, err)
-			return
-		}
-		if err := decoder.Decode(&struct{}{}); !errors.Is(err, io.EOF) {
-			fail(c, http.StatusBadRequest, errors.New("请求必须只包含一个 JSON 对象"))
+		if err := decodeStrictJSON(c, &request, 1024); err != nil && !errors.Is(err, io.EOF) {
+			failBind(c, err)
 			return
 		}
 		force := request.Force == nil || *request.Force
@@ -52,19 +35,17 @@ func RegisterAdminUpdateRoutes(r *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		ok(c, status)
-	})
-	r.POST("/admin/system-update/start", func(c *gin.Context) {
-		actor, err := currentUser(c, svc)
-		if err != nil {
-			failService(c, err)
-			return
-		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
+	}))
+	r.POST("/admin/system-update/start", withUser(svc, func(c *gin.Context, actor *model.User) {
 		var request struct {
 			TargetVersion string `json:"targetVersion" binding:"required"`
 		}
-		if err := c.ShouldBindJSON(&request); err != nil {
-			fail(c, http.StatusBadRequest, err)
+		if err := decodeStrictJSON(c, &request, 16<<10); err != nil {
+			failBind(c, err)
+			return
+		}
+		if err := binding.Validator.ValidateStruct(&request); err != nil {
+			failBind(c, err)
 			return
 		}
 		status, err := svc.AdminStartUpdate(c.Request.Context(), actor, request.TargetVersion)
@@ -73,19 +54,17 @@ func RegisterAdminUpdateRoutes(r *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		ok(c, status)
-	})
-	r.POST("/admin/system-update/rollback", func(c *gin.Context) {
-		actor, err := currentUser(c, svc)
-		if err != nil {
-			failService(c, err)
-			return
-		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 16<<10)
+	}))
+	r.POST("/admin/system-update/rollback", withUser(svc, func(c *gin.Context, actor *model.User) {
 		var request struct {
 			Reason string `json:"reason" binding:"required"`
 		}
-		if err := c.ShouldBindJSON(&request); err != nil {
-			fail(c, http.StatusBadRequest, err)
+		if err := decodeStrictJSON(c, &request, 16<<10); err != nil {
+			failBind(c, err)
+			return
+		}
+		if err := binding.Validator.ValidateStruct(&request); err != nil {
+			failBind(c, err)
 			return
 		}
 		status, err := svc.AdminRollbackUpdate(c.Request.Context(), actor, request.Reason)
@@ -94,5 +73,5 @@ func RegisterAdminUpdateRoutes(r *gin.RouterGroup, svc *service.Service) {
 			return
 		}
 		ok(c, status)
-	})
+	}))
 }

@@ -683,7 +683,12 @@ body:has(.welcome-page) {
     font-size: 14px;
     font-weight: 500;
 }
-.welcome-footer a:last-child {
+.welcome-legal {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+}
+.welcome-legal a {
     display: flex;
     gap: 4px;
     align-items: center;

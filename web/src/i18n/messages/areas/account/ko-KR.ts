@@ -501,7 +501,7 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
     welcome: {
         openFailed: "지금은 환영 페이지를 열 수 없습니다. 잠시 후 다시 시도하세요.",
         chapters: {
-            opening: { label: "서막", subtitle: "하나의 이야기를 글에서 스크린으로.", description: "AI 영상과 숏드라마 창작을 위한 오픈소스 워크벤치." },
+            opening: { label: "서막", subtitle: "하나의 이야기를 글에서 스크린으로.", description: "AI 영상과 숏드라마 창작을 위한 작업 공간." },
             story: { label: "이야기", title: "한 생각이 이야기가 됩니다." },
             world: { label: "캐릭터", title: "상상에 얼굴을 입힙니다." },
             shots: { label: "콘티", title: "행간마다 한 컷이 됩니다." },
@@ -597,7 +597,8 @@ export const koKR: DeepStringRecord<typeof zhCN> = {
         showcaseAlt: "{{brand}} {{name}} 화면",
         endingLine1: "당신의 이야기,",
         endingLine2: "지금 시작됩니다.",
-        footer: "오픈소스 AI 영상 창작 워크벤치",
+        footer: "AI 영상 창작 작업 공간",
+        notices: "저작권 고지",
         creditLicense: "{{credit}} · 저작자 표시 및 라이선스",
         filmLabel: "{{title}} 영상 클립",
         closeFilm: "영상 닫기",

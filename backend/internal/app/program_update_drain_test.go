@@ -7,6 +7,7 @@ import (
 	"testing"
 	"time"
 
+	"yingce/backend/internal/bridge"
 	"yingce/backend/internal/ecommerceagent"
 	"yingce/backend/internal/model"
 	"yingce/backend/internal/programupdate"
@@ -15,7 +16,7 @@ import (
 
 func TestProgramUpdateDrainWaitsForIntakeWithoutStoppingWorkers(t *testing.T) {
 	db := newSQLiteTestDB(t)
-	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}); err != nil {
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}, &model.BridgeJob{}); err != nil {
 		t.Fatal(err)
 	}
 	s := &Service{repo: repository.New(db)}
@@ -62,7 +63,7 @@ func TestProgramUpdateDrainWaitsForIntakeWithoutStoppingWorkers(t *testing.T) {
 
 func TestProgramUpdateDrainCountsLogicalAgentsAndResumesOnTimeout(t *testing.T) {
 	db := newSQLiteTestDB(t)
-	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}); err != nil {
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}, &model.BridgeJob{}); err != nil {
 		t.Fatal(err)
 	}
 	for _, task := range []model.Task{
@@ -100,6 +101,33 @@ func TestProgramUpdateDrainCountsLogicalAgentsAndResumesOnTimeout(t *testing.T) 
 		t.Fatal(err)
 	}
 	if err := db.Model(&model.CloudAgentExecution{}).Where("id IN ?", []string{"approval-root", "input-root"}).Update("status", "completed").Error; err != nil {
+		t.Fatal(err)
+	}
+	if err := s.DrainForProgramUpdate(context.Background()); err != nil {
+		t.Fatal(err)
+	}
+}
+
+func TestProgramUpdateDrainWaitsForBridgeReceipts(t *testing.T) {
+	db := newSQLiteTestDB(t)
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}, &model.BridgeJob{}); err != nil {
+		t.Fatal(err)
+	}
+	for _, phase := range []string{bridge.PhaseQueued, bridge.PhaseAwaitingLocalElevation, bridge.PhaseRunning, bridge.PhaseSucceeded, bridge.PhaseRejected, bridge.PhaseFailed, bridge.PhaseCancelled} {
+		if err := db.Create(&model.BridgeJob{ID: phase, UserID: "user", OperationID: phase, ExecutionPhase: phase}).Error; err != nil {
+			t.Fatal(err)
+		}
+	}
+	s := &Service{repo: repository.New(db)}
+	if a, err := s.repo.ProgramUpdateActivity(); err != nil || !a.Active() || a.BridgeJobs != 3 {
+		t.Fatalf("expected three non-terminal bridge jobs: %+v, %v", a, err)
+	}
+	ctx, cancel := context.WithTimeout(context.Background(), 50*time.Millisecond)
+	defer cancel()
+	if err := s.DrainForProgramUpdate(ctx); err == nil || s.ProgramUpdateDraining() {
+		t.Fatalf("must resume rather than interrupt bridge jobs: %v", err)
+	}
+	if err := db.Model(&model.BridgeJob{}).Where("user_id = ?", "user").Update("execution_phase", bridge.PhaseCancelled).Error; err != nil {
 		t.Fatal(err)
 	}
 	if err := s.DrainForProgramUpdate(context.Background()); err != nil {
@@ -281,6 +309,10 @@ func TestProgramUpdateDrainFencesNewUpstreamEntryPoints(t *testing.T) {
 			_, err := s.CreateTimelineRenderTask("user", TimelineRenderCreateRequest{})
 			return err
 		}},
+		{"bridge job with client-supplied run ID", func() error {
+			_, err := s.CreateBridgeJob("user", BridgeJobCreateRequest{AgentRunID: "not-a-continuation"})
+			return err
+		}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.name, func(t *testing.T) {
@@ -294,7 +326,7 @@ func TestProgramUpdateDrainFencesNewUpstreamEntryPoints(t *testing.T) {
 
 func TestProgramUpdateDrainWaitsForApprovalFollowUp(t *testing.T) {
 	db := newSQLiteTestDB(t)
-	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}); err != nil {
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}, &model.BridgeJob{}); err != nil {
 		t.Fatal(err)
 	}
 	s := &Service{repo: repository.New(db)}
@@ -318,7 +350,7 @@ func TestProgramUpdateDrainWaitsForApprovalFollowUp(t *testing.T) {
 
 func TestProgramUpdateDrainDefersDatabaseBackup(t *testing.T) {
 	s, db, admin := newDatabaseBackupTestService(t)
-	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}); err != nil {
+	if err := db.AutoMigrate(&model.Task{}, &model.CloudAgentExecution{}, &model.BridgeJob{}); err != nil {
 		t.Fatal(err)
 	}
 	initializeBackupTestKey(t, s, admin)

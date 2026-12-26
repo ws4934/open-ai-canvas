@@ -502,7 +502,7 @@ export const enUS: DeepStringRecord<typeof zhCN> = {
     welcome: {
         openFailed: "The welcome page cannot be opened right now. Try again later.",
         chapters: {
-            opening: { label: "Prologue", subtitle: "Take a story from words to the screen.", description: "An open-source workbench for AI film and short drama creation." },
+            opening: { label: "Prologue", subtitle: "Take a story from words to the screen.", description: "A workspace for creating films and short dramas with AI." },
             story: { label: "Story", title: "One idea, one story." },
             world: { label: "Characters", title: "Give imagination, a face." },
             shots: { label: "Storyboard", title: "Between the lines, every shot." },
@@ -598,7 +598,8 @@ export const enUS: DeepStringRecord<typeof zhCN> = {
         showcaseAlt: "{{brand}} {{name}} interface",
         endingLine1: "Your story,",
         endingLine2: "starts now.",
-        footer: "Open-source AI film creation workbench",
+        footer: "AI filmmaking workspace",
+        notices: "Copyright notices",
         creditLicense: "{{credit}} · Attribution and license",
         filmLabel: "{{title}} film clip",
         closeFilm: "Close film",

@@ -13,7 +13,7 @@ FROM --platform=$BUILDPLATFORM oven/bun:1.3.9 AS web-build
 WORKDIR /src/web
 COPY web/package.json web/bun.lock ./
 RUN --mount=type=cache,target=/root/.bun/install/cache bun install --frozen-lockfile
-COPY VERSION CHANGELOG.md README.md /src/
+COPY VERSION CHANGELOG.md README.md LICENSE NOTICE /src/
 COPY assets /src/assets
 COPY web ./
 COPY backend/internal/ecommerceagent/platform_knowledge.json /src/backend/internal/ecommerceagent/platform_knowledge.json
@@ -98,6 +98,7 @@ RUN apk add --no-cache ca-certificates tzdata wget ffmpeg su-exec postgresql17-c
 WORKDIR /app
 ENV GIN_MODE=release CANVAS_BACKEND_ADDR=:8080 CANVAS_BACKEND_DATA_DIR=/data CANVAS_MANAGED_BINARY_PATH=/data/system/bin/yingce-backend
 COPY --from=binary-assets /out/yingce-backend /opt/canvas/yingce-backend
+COPY LICENSE NOTICE /usr/share/doc/open-ai-canvas/
 COPY --from=inspiration-installer /out/canvas-inspiration-store /usr/local/bin/canvas-inspiration-store
 COPY --chmod=755 docker/canvas-inspiration-update.sh /usr/local/bin/canvas-inspiration-update
 COPY docker/canvas-entrypoint.sh /usr/local/bin/canvas-entrypoint

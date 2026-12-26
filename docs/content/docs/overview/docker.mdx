@@ -81,6 +81,27 @@ location ~ ^/api/canvas-projects/[^/]+/realtime$ {
 
 这不是额外监听端口，也不需要独立前端或实时服务容器。代理暂不支持 Upgrade 时，实时光标与拖拽预览不可用，客户端继续通过 HTTP 轮询校准状态；原有 operations 保存、并发校验和持久化确认仍正常工作。协议见[画布操作同步](/docs/backend/canvas-operations-sync)。
 
+### 本地连接（可选）
+
+启用 [Bridge](/docs/overview/bridge-cli) 时，设备主动通过 WSS 连接现有应用端口。外部代理需保留原始 `Host`、鉴权与签名头。Nginx 示例：
+
+```nginx
+location = /api/bridge/v1/connect {
+    proxy_pass http://127.0.0.1:3000;
+    proxy_http_version 1.1;
+    proxy_set_header Host $host;
+    proxy_set_header X-Forwarded-Proto $scheme;
+    proxy_set_header X-Forwarded-For $proxy_add_x_forwarded_for;
+    proxy_set_header Upgrade $http_upgrade;
+    proxy_set_header Connection "upgrade";
+    proxy_buffering off;
+    proxy_read_timeout 120s;
+    proxy_send_timeout 120s;
+}
+```
+
+Bridge 客户端不随应用容器安装。自行分发客户端时，在新版 Compose 的 `.env` 配置 `CANVAS_BRIDGE_DOWNLOAD_BASE_URL`（可信的 HTTPS 制品目录）和 `CANVAS_BRIDGE_VERSION`（不带 v）。目录需含对应安装包、安装脚本及 `SHA256SUMS`。仅在实际签名后将 `CANVAS_BRIDGE_SIGNED` 设为 `true`。旧版 Compose 须同步这三个环境变量并重建 backend 后生效。未配置下载目录也可使用已安装的客户端配对。
+
 ### 文本与 Agent 事件流
 
 对文本与 Agent 事件流关闭缓冲、缓存和 gzip，并设置适合长连接的超时：

@@ -30,9 +30,18 @@ describe("welcome story", () => {
 
     test("credits cover all looks separately from the code license", () => {
         const credits = readFileSync(publicFile("/welcome/credits.html"), "utf8");
+        expect(credits).toContain('href="/LICENSE.txt">MITNC-1.1');
         expect(credits).toContain("https://creativecommons.org/licenses/by/4.0/");
         for (const look of welcomeLooks) expect(credits).toContain(`id="${look.id}"`);
         expect(credits).not.toContain("竹影");
         expect(existsSync(publicFile("/welcome/sequence.mp4"))).toBe(false);
+    });
+
+    test("the footer links the license and notices bundled with this release", () => {
+        const page = readFileSync(resolve(import.meta.dir, "../src/pages/welcome/index.tsx"), "utf8");
+        expect(page).toContain('href="/LICENSE.txt"');
+        expect(page).toContain("MITNC-1.1");
+        expect(page).toContain('href="/NOTICE.txt"');
+        expect(page).not.toMatch(/Open Source|MIT License/i);
     });
 });

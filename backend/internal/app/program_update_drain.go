@@ -39,7 +39,11 @@ func (s *Service) programUpdateAllowsAgentPreparation(userID string, req CreateT
 	if req.creationPrepare == nil || req.creationPrepare.agentRunID == "" {
 		return false
 	}
-	run, err := s.repo.CloudAgent(userID, req.creationPrepare.agentRunID)
+	repo := s.repo
+	if req.approvalTx != nil {
+		repo = req.approvalTx
+	}
+	run, err := repo.CloudAgent(userID, req.creationPrepare.agentRunID)
 	if err != nil || run.CanvasID != req.ProjectID {
 		return false
 	}
@@ -71,13 +75,15 @@ func (s *Service) DrainForProgramUpdate(ctx context.Context) (returnErr error) {
 	ticker := time.NewTicker(250 * time.Millisecond)
 	defer ticker.Stop()
 	for {
+		// Start the database snapshot after observing intake. Otherwise a
+		// request could commit and release its lease between the two reads.
+		s.updateIntakeMu.Lock()
+		requests := s.updateIntakeActive
+		s.updateIntakeMu.Unlock()
 		activity, err := s.repo.WithContext(ctx).ProgramUpdateActivity()
 		if err != nil {
 			return fmt.Errorf("读取待完成任务失败：%w", err)
 		}
-		s.updateIntakeMu.Lock()
-		requests := s.updateIntakeActive
-		s.updateIntakeMu.Unlock()
 		s.piRunnerMu.Lock()
 		runners := len(s.piRunners) + len(s.piRunnerRestarts)
 		s.piRunnerMu.Unlock()
@@ -92,7 +98,7 @@ func (s *Service) DrainForProgramUpdate(ctx context.Context) (returnErr error) {
 		}
 		select {
 		case <-ctx.Done():
-			return fmt.Errorf("排空超时或已取消：任务 %d，Agent %d（待审批 %d、待输入 %d），请求 %d；已恢复接单", activity.Tasks, activity.Agents, activity.WaitingApproval, activity.WaitingUser, requests)
+			return fmt.Errorf("排空超时或已取消：任务 %d，本地设备任务 %d，Agent %d（待审批 %d、待输入 %d），请求 %d；已恢复接单", activity.Tasks, activity.BridgeJobs, activity.Agents, activity.WaitingApproval, activity.WaitingUser, requests)
 		case <-ticker.C:
 		}
 	}
